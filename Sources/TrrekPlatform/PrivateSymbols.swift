@@ -18,7 +18,6 @@ public struct MultitouchSymbols: Sendable {
     public let unregisterFrameCallback: @convention(c) (MTDeviceRef, MTFrameCallback) -> Void
     public let start: @convention(c) (MTDeviceRef, Int32) -> Int32
     public let stop: @convention(c) (MTDeviceRef) -> Int32
-    public let release: @convention(c) (MTDeviceRef) -> Void
     /// The device's multitouch ID (the registry's "Multitouch ID"); optional, since only device matching uses it.
     public let deviceID: (@convention(c) (MTDeviceRef, UnsafeMutablePointer<UInt64>) -> Int32)?
 }
@@ -116,8 +115,7 @@ public enum PrivateSymbols {
                 as: (@convention(c) (MTDeviceRef, MTFrameCallback) -> Void).self
             ),
             let start = resolve("MTDeviceStart", as: (@convention(c) (MTDeviceRef, Int32) -> Int32).self),
-            let stop = resolve("MTDeviceStop", as: (@convention(c) (MTDeviceRef) -> Int32).self),
-            let release = resolve("MTDeviceRelease", as: (@convention(c) (MTDeviceRef) -> Void).self)
+            let stop = resolve("MTDeviceStop", as: (@convention(c) (MTDeviceRef) -> Int32).self)
         else {
             platformLogger.error("multitouch symbols unavailable; touch input disabled")
             return nil
@@ -130,7 +128,6 @@ public enum PrivateSymbols {
             unregisterFrameCallback: unregister,
             start: start,
             stop: stop,
-            release: release,
             deviceID: resolve(
                 "MTDeviceGetDeviceID",
                 as: (@convention(c) (MTDeviceRef, UnsafeMutablePointer<UInt64>) -> Int32).self

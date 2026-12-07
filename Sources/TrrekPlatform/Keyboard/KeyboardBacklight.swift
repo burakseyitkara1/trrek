@@ -35,10 +35,6 @@ public final class KeyboardBacklight: KeyboardBacklightControlling, @unchecked S
     /// The newest target not yet written; a queued block takes it.
     private var pendingWrite: Float?
 
-    public var isAvailable: Bool {
-        true
-    }
-
     public convenience init?() {
         guard let symbols = PrivateSymbols.coreBrightness,
               let clientClass = NSClassFromString(symbols.clientClassName) as? NSObject.Type

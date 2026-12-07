@@ -26,7 +26,6 @@ final class WelcomeModel {
         settings: AppSettings,
         backlightAvailable: Bool,
         accessibilityGranted: Bool,
-        trackpadSize: TrackpadSize? = nil,
         grantAccessibility: @escaping () -> Void = {},
         openSettings: @escaping () -> Void = {},
         reduceMotion: Bool = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
@@ -34,7 +33,6 @@ final class WelcomeModel {
         self.settings = settings
         self.backlightAvailable = backlightAvailable
         self.accessibilityGranted = accessibilityGranted
-        self.trackpadSize = trackpadSize
         self.grantAccessibility = grantAccessibility
         self.openSettings = openSettings
         cardsVisible = reduceMotion

@@ -10,11 +10,11 @@ public protocol ReleaseFeed: Sendable {
 public enum UpdateCheckResult: Equatable, Sendable {
     /// The policy did not allow an automatic check now.
     case skipped
-    /// The running version is the latest (or newer); carries the latest published version.
-    case upToDate(latest: SemanticVersion)
+    /// The running version is the latest (or newer).
+    case upToDate
     /// A newer release.
     case available(ReleaseInfo)
-    /// The check failed; carries the explanation for the alert.
+    /// The check failed; carries the explanation shown in the menu row and in General.
     case failed(message: String)
 }
 
@@ -98,7 +98,7 @@ public final class UpdateChecker {
         guard release.version > currentVersion else {
             state.availableUpdate = nil
             appLogger.notice("update check: \(release.version, privacy: .public) is the latest")
-            return .upToDate(latest: release.version)
+            return .upToDate
         }
         state.availableUpdate = release
         appLogger.notice("update check: \(release.version, privacy: .public) is available")

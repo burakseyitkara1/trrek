@@ -66,6 +66,18 @@ struct UpdateCheckerTests {
         try #require(SemanticVersion(text))
     }
 
+    @Test func anUpdateSavedWithNotesStillLoads() throws {
+        let (state, defaults) = try Self.freshState()
+        defer { defaults.removePersistentDomain(forName: Self.suiteName) }
+        let release = try ReleaseInfo.decode(UpdateFixtures.latestRelease)
+        // Earlier versions also stored the release notes.
+        let encoded = try JSONSerialization.jsonObject(with: JSONEncoder().encode(release))
+        var saved = try #require(encoded as? [String: Any])
+        saved["notes"] = "- Export Settings…"
+        try defaults.set(JSONSerialization.data(withJSONObject: saved), forKey: "availableUpdate")
+        #expect(state.availableUpdate == release)
+    }
+
     @Test func stateStoreRoundTrips() throws {
         let (state, defaults) = try Self.freshState()
         defer { defaults.removePersistentDomain(forName: Self.suiteName) }
@@ -101,14 +113,13 @@ struct UpdateCheckerTests {
         let elsewhere = try #require(URL(string: "https://example.com/trrek-v9.0.0.dmg"))
         let otherPage = try #require(URL(string: "https://example.com/releases"))
         let tampered = try [
-            ReleaseInfo(version: good.version, pageURL: good.pageURL, diskImageURL: elsewhere, notes: ""),
-            ReleaseInfo(version: good.version, pageURL: otherPage, diskImageURL: good.diskImageURL, notes: ""),
+            ReleaseInfo(version: good.version, pageURL: good.pageURL, diskImageURL: elsewhere),
+            ReleaseInfo(version: good.version, pageURL: otherPage, diskImageURL: good.diskImageURL),
             // The image of another version under this version's name.
             ReleaseInfo(
                 version: Self.version("9.0.1"),
                 pageURL: good.pageURL,
-                diskImageURL: good.diskImageURL,
-                notes: ""
+                diskImageURL: good.diskImageURL
             )
         ]
         for release in tampered {
@@ -175,7 +186,7 @@ struct UpdateCheckerTests {
         #expect(checker.availableUpdate != nil)
 
         let result = await checker.check(.manual, automatic: true)
-        #expect(try result == .upToDate(latest: Self.version("0.3.0")))
+        #expect(result == .upToDate)
         #expect(checker.availableUpdate == nil)
     }
 

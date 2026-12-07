@@ -65,8 +65,6 @@ final class SettingsModel {
     var lastUpdateCheck: Date?
     /// Whether an update check is running.
     var isCheckingForUpdates = false
-    /// Whether an update check or an update is running; Check Now is disabled meanwhile.
-    var isUpdateBusy = false
     /// The known update and how its update is going, shown as a line with a button; `nil` when none is known.
     var updateRow: UpdateRowState?
 
@@ -82,8 +80,8 @@ final class SettingsModel {
     @ObservationIgnored private let onChange: (AppSettings) -> Void
     /// Quits and reopens the app.
     @ObservationIgnored let relaunch: () -> Void
-    /// Runs a manual update check whose alert attaches to the given window.
-    @ObservationIgnored private let checkForUpdates: (NSWindow?) -> Void
+    /// Runs a manual update check; its outcome shows on the update line.
+    @ObservationIgnored private let checkForUpdates: () -> Void
     /// Starts the update (the same as choosing the menu row).
     @ObservationIgnored private let startUpdate: () -> Void
     @ObservationIgnored private var isRefreshing = false
@@ -98,9 +96,7 @@ final class SettingsModel {
         localization: @escaping (AppLanguage) -> String = { $0 == .turkish ? "tr" : "en" },
         canRelaunch: Bool = false,
         relaunch: @escaping () -> Void = {},
-        lastUpdateCheck: Date? = nil,
-        isCheckingForUpdates: Bool = false,
-        checkForUpdates: @escaping (NSWindow?) -> Void = { _ in },
+        checkForUpdates: @escaping () -> Void = {},
         startUpdate: @escaping () -> Void = {},
         onChange: @escaping (AppSettings) -> Void
     ) {
@@ -110,8 +106,6 @@ final class SettingsModel {
         self.localization = localization
         self.canRelaunch = canRelaunch
         self.relaunch = relaunch
-        self.lastUpdateCheck = lastUpdateCheck
-        self.isCheckingForUpdates = isCheckingForUpdates
         self.checkForUpdates = checkForUpdates
         self.startUpdate = startUpdate
         self.externalBrightnessAvailable = externalBrightnessAvailable
@@ -165,7 +159,7 @@ final class SettingsModel {
     /// Check Now: checks for updates; the outcome shows on the update line (`updateCheckNote`), with no alert.
     func checkForUpdatesNow() {
         updateCheckNote = nil
-        checkForUpdates(window)
+        checkForUpdates()
     }
 
     /// Update Now, Try Again, Update in Browser… or Relaunch next to the update line.

@@ -273,7 +273,7 @@ struct UpdateControllerTests {
         let model = SettingsModel(
             settings: AppSettings(),
             backlightAvailable: true,
-            checkForUpdates: { _ in requested += 1 },
+            checkForUpdates: { requested += 1 },
             startUpdate: { started += 1 },
             onChange: { _ in }
         )

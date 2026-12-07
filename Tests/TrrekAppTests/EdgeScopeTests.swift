@@ -77,7 +77,7 @@ struct EdgeScopeTests {
         model.edgeScope = nil
         model.setEdgeOverride(.left, to: .off)
         #expect(model.edgeOverride(.left) == nil)
-        #expect(model.settings.appEdgeProfiles.allSatisfy { !$0.hasOverrides })
+        #expect(model.settings.appEdgeProfiles.allSatisfy { $0 == AppEdgeProfile(bundleID: $0.bundleID) })
     }
 
     @Test func removingAnAppGoesBackToAllApps() {

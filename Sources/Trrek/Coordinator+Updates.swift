@@ -35,8 +35,8 @@ extension Coordinator {
 
     /// Check Now in the settings window: a manual check whose outcome (up to date, or why it failed) shows on the
     /// update line in General.
-    var checkForUpdatesAction: (NSWindow?) -> Void {
-        { [weak self] _ in
+    var checkForUpdatesAction: () -> Void {
+        { [weak self] in
             guard let updates = self?.updates else { return }
             Task { [weak self] in
                 let outcome = await updates.checkManually()
@@ -62,13 +62,11 @@ extension Coordinator {
         }
     }
 
-    /// Copies the last check time, the update row and whether a check or an update runs into the settings window's
-    /// model.
+    /// Copies the last check time, the update row and whether a check runs into the settings window's model.
     func showUpdateState(in model: SettingsModel) {
         guard let updates else { return }
         model.lastUpdateCheck = updates.lastCheck
         model.isCheckingForUpdates = updates.isChecking
-        model.isUpdateBusy = updates.isBusy
         model.updateRow = updates.row
     }
 }

@@ -268,7 +268,7 @@ struct SessionFileDownloaderTests {
         let release = try ReleaseInfo.decode(UpdateFixtures.latestRelease)
         let image = try await UpdateDownloader(client: FakeFileDownloader(contents: Data("dmg".utf8)), retry: .never)
             .download(release, to: folder)
-        #expect(image.file.deletingLastPathComponent().path == folder.path)
-        #expect(FileManager.default.fileExists(atPath: image.file.path))
+        #expect(image.deletingLastPathComponent().path == folder.path)
+        #expect(FileManager.default.fileExists(atPath: image.path))
     }
 }

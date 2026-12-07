@@ -38,7 +38,7 @@ struct UpdateInstallFlowTests {
         defer { harness.tearDown() }
 
         harness.controller.startUpdate()
-        #expect(harness.controller.isBusy)
+        #expect(harness.controller.isUpdating)
         try await waitUntil { harness.relaunches() == 1 }
 
         let ver = Self.version
@@ -57,7 +57,7 @@ struct UpdateInstallFlowTests {
         defer { harness.tearDown() }
         harness.controller.startUpdate()
         try await waitUntil { harness.controller.row == .failed(Self.version, reason: .serverUnavailable) }
-        #expect(!harness.controller.isBusy)
+        #expect(!harness.controller.isUpdating)
         #expect(harness.installer.calls.isEmpty)
 
         // Clicking again starts again.
@@ -300,7 +300,7 @@ extension UpdateInstallFlowTests {
             let harness = try await Self.harness(downloader: downloader)
             defer { harness.tearDown() }
             harness.controller.startUpdate()
-            try await waitUntil { !harness.controller.isBusy }
+            try await waitUntil { !harness.controller.isUpdating }
             #expect(harness.controller.row == .failed(Self.version, reason: item.failure))
             #expect(downloader.attempts.count == item.attempts)
             let delivered = harness.rows().last ?? nil

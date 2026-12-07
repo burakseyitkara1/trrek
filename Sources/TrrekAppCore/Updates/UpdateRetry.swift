@@ -10,21 +10,18 @@ public typealias RetrySleeper = @Sendable (Duration) async throws -> Void
 /// ends the attempts. Each wait is a one-shot `Task.sleep`, never a timer.
 public struct RetryPolicy: Sendable {
     public static let standardDelays: [Duration] = [.seconds(2), .seconds(5)]
+    /// The longest `Retry-After` (seconds) waited for.
     public static let maximumRetryAfter = 30
 
     /// The wait before each retry; its count is the number of retries.
     public let delays: [Duration]
-    /// The longest `Retry-After` (seconds) waited for.
-    public let maximumRetryAfter: Int
     public let sleep: RetrySleeper
 
     public init(
         delays: [Duration] = RetryPolicy.standardDelays,
-        maximumRetryAfter: Int = RetryPolicy.maximumRetryAfter,
         sleep: @escaping RetrySleeper = { try await Task.sleep(for: $0) }
     ) {
         self.delays = delays
-        self.maximumRetryAfter = maximumRetryAfter
         self.sleep = sleep
     }
 
@@ -35,7 +32,7 @@ public struct RetryPolicy: Sendable {
     public func delay(after error: any Error, retry: Int) -> Duration? {
         guard retry >= 0, retry < delays.count, UpdateFailure.isTransient(error) else { return nil }
         if case let .httpStatus(_, retryAfter?) = error as? ReleaseFeedError {
-            guard retryAfter <= maximumRetryAfter else { return nil }
+            guard retryAfter <= Self.maximumRetryAfter else { return nil }
             return .seconds(max(retryAfter, 0))
         }
         return delays[retry]

@@ -80,7 +80,7 @@ final class Coordinator {
         let engine = GestureEngine(config: config, sink: dispatcher)
         self.dispatcher = dispatcher
         let pipeline = GesturePipeline(engine: engine)
-        pipeline.onDataUnavailable = { [weak self] _ in
+        pipeline.onDataUnavailable = { [weak self] in
             MainActor.assumeIsolated { self?.trackpadDataUnavailable() }
         }
         self.pipeline = pipeline
@@ -157,7 +157,7 @@ final class Coordinator {
     func engineConfig() -> EngineConfig {
         ConfigMapper.engineConfig(
             from: settings,
-            backlightAvailable: backlight?.isAvailable ?? false,
+            backlightAvailable: backlight != nil,
             accessibilityTrusted: isTrusted,
             frontmostBundleID: frontmostPause.bundleID
         )
@@ -211,7 +211,7 @@ final class Coordinator {
         }
         let model = windows.settingsModel ?? SettingsModel(
             settings: settings,
-            backlightAvailable: backlight?.isAvailable ?? false,
+            backlightAvailable: backlight != nil,
             externalBrightnessAvailable: externalBrightnessAvailable,
             accessibilityGranted: isTrusted,
             launchLocalization: Self.launchLocalization,
@@ -249,7 +249,7 @@ final class Coordinator {
     func showWelcome() {
         let model = windows.welcomeModel ?? WelcomeModel(
             settings: settings,
-            backlightAvailable: backlight?.isAvailable ?? false,
+            backlightAvailable: backlight != nil,
             accessibilityGranted: isTrusted,
             grantAccessibility: { [weak self] in self?.grantAccessibility() },
             openSettings: { [weak self] in self?.openSettings() }

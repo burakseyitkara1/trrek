@@ -97,7 +97,6 @@ final class FakeFreezer: CursorFreezing, @unchecked Sendable {
 final class FakeBacklight: KeyboardBacklightControlling, @unchecked Sendable {
     private(set) var current: Float
     private(set) var steps: [(direction: Int, fine: Bool)] = []
-    let isAvailable = true
 
     init(level: Float) {
         current = level

@@ -36,10 +36,11 @@ BUILD ?= 1
 app:
 	scripts/build-app.sh --version $(VERSION) --build $(BUILD)
 
-# Install into ~/Applications and register with Launch Services.
+# Build an unsigned preview of the release disk image, dist/trrek.dmg.
 dmg: app
 	scripts/make-dmg.sh dist/trrek.app dist/trrek.dmg
 
+# Install into ~/Applications and register with Launch Services.
 install: app
 	mkdir -p ~/Applications && rm -rf ~/Applications/trrek.app && cp -R dist/trrek.app ~/Applications/ && /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f ~/Applications/trrek.app
 
