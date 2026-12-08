@@ -57,13 +57,10 @@ public enum ConfigMapper {
         accessibilityTrusted ? action : .off
     }
 
-    /// The action an edge actually runs: on any edge, the keyboard backlight becomes media control while its bridge
-    /// is unavailable.
+    /// The action an edge actually runs, which is also the one its menu checks and the diagram shows: on any edge,
+    /// the keyboard backlight becomes media control while its bridge is unavailable.
     public static func effective(_ action: EdgeAction, backlightAvailable: Bool) -> EdgeAction {
-        switch action {
-        case .keyboardBacklight where !backlightAvailable: .media
-        default: action
-        }
+        action == .keyboardBacklight && !backlightAvailable ? .media : action
     }
 
     /// `thresholds` with every step distance multiplied by `multiplier` (the slide sensitivity). The other

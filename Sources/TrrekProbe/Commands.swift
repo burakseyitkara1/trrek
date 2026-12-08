@@ -226,7 +226,7 @@ func runKey(_ options: [String]) {
     }
     let fine = options.dropFirst().contains("--fine")
     output("accessibility trusted: \(Permissions.isTrusted)")
-    MediaKeyPoster.post(key, fine: fine)
+    MediaKeyPoster().post(key, fine: fine)
     output("posted \(name)\(fine ? " (fine)" : "")")
 }
 
@@ -244,13 +244,14 @@ func runSwitcher() {
     requireTrust()
     let command: CGKeyCode = 55
     let tab: CGKeyCode = 48
-    KeyPoster.modifierDown(command, flags: .maskCommand)
+    let keys = KeyPoster()
+    keys.modifierDown(command, flags: .maskCommand)
     Thread.sleep(forTimeInterval: 0.5)
-    KeyPoster.press(keyCode: tab, flags: .maskCommand)
+    keys.press(keyCode: tab, flags: .maskCommand)
     Thread.sleep(forTimeInterval: 0.5)
-    KeyPoster.press(keyCode: tab, flags: .maskCommand)
+    keys.press(keyCode: tab, flags: .maskCommand)
     Thread.sleep(forTimeInterval: 0.5)
-    KeyPoster.modifierUp(command)
+    keys.modifierUp(command)
     output("switcher sequence posted")
 }
 

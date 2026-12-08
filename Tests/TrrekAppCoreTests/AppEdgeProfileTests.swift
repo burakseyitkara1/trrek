@@ -187,7 +187,7 @@ struct AppEdgeProfileTests {
     @Test func diagramShowsTheAllAppsEdges() {
         var settings = Settings()
         settings.appEdgeProfiles = [AppEdgeProfile(bundleID: Self.browser, top: .switchTabs)]
-        #expect(DiagramEdges(settings: settings, backlightAvailable: true, accessibilityTrusted: true).top
+        #expect(EdgeActions.diagram(settings: settings, backlightAvailable: true, accessibilityTrusted: true).top
             == .switchApps)
     }
 

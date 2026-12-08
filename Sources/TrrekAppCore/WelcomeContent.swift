@@ -30,7 +30,11 @@ public enum WelcomeContent {
         backlightAvailable: Bool,
         accessibilityTrusted: Bool
     ) -> [WelcomeCard] {
-        let edges = DiagramEdges(settings: settings, backlightAvailable: backlightAvailable, accessibilityTrusted: true)
+        let edges = EdgeActions.diagram(
+            settings: settings,
+            backlightAvailable: backlightAvailable,
+            accessibilityTrusted: true
+        )
         return [
             card(.right, edges.right, accessibilityTrusted),
             card(.left, edges.left, accessibilityTrusted),

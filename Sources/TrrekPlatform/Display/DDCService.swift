@@ -130,22 +130,18 @@ enum DisplayRegistry {
             let entry = IOIteratorNext(iterator)
             guard entry != 0 else { break }
             defer { IOObjectRelease(entry) }
-            if let value = property(entry, DisplayRegistryKeys.displayAttributes) as? [String: Any] {
+            if let value = registryProperty(entry, DisplayRegistryKeys.displayAttributes) as? [String: Any] {
                 attributes = value
                 continue
             }
             guard IOObjectConformsTo(entry, DisplayRegistryKeys.avServiceClass) != 0 else { continue }
             let identity = attributes
             attributes = nil
-            guard property(entry, DisplayRegistryKeys.location) as? String == DisplayRegistryKeys.external,
+            guard registryProperty(entry, DisplayRegistryKeys.location) as? String == DisplayRegistryKeys.external,
                   let created = symbols.createWithService(kCFAllocatorDefault, entry)?.takeRetainedValue()
             else { continue }
             found.append((ServiceDescriptor(displayAttributes: identity), DDCService(created, symbols: symbols)))
         }
         return found
-    }
-
-    private static func property(_ entry: io_registry_entry_t, _ key: String) -> Any? {
-        IORegistryEntryCreateCFProperty(entry, key as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue()
     }
 }

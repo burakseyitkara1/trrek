@@ -159,13 +159,13 @@ public enum MultitouchDevices {
             let service = IOIteratorNext(iterator)
             guard service != 0 else { break }
             defer { IOObjectRelease(service) }
-            guard let identifier = property(service, MultitouchRegistryKeys.multitouchID) as? NSNumber else {
+            guard let identifier = registryProperty(service, MultitouchRegistryKeys.multitouchID) as? NSNumber else {
                 continue
             }
-            let builtIn = (property(service, MultitouchRegistryKeys.builtIn) as? NSNumber)?.boolValue ?? false
+            let builtIn = (registryProperty(service, MultitouchRegistryKeys.builtIn) as? NSNumber)?.boolValue ?? false
             var properties: [String: Any] = [:]
             for key in [kIOHIDPointerAccelerationTypeKey, kIOHIDDeviceUsagePairsKey] {
-                properties[key] = property(service, key)
+                properties[key] = registryProperty(service, key)
             }
             let kind = MultitouchDeviceKind.classify(properties)
             if kind == .unknown {
@@ -178,9 +178,5 @@ public enum MultitouchDevices {
             result.entries.append(RegistryEntry(multitouchID: identifier.uint64Value, isBuiltIn: builtIn, kind: kind))
         }
         return result
-    }
-
-    private static func property(_ service: io_object_t, _ key: String) -> Any? {
-        IORegistryEntryCreateCFProperty(service, key as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue()
     }
 }

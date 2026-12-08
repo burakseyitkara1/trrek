@@ -177,37 +177,18 @@ public enum EdgeChoices {
         default: nil
         }
     }
-
-    /// The action an edge's menu checks and the diagram shows: the keyboard backlight appears as media control,
-    /// which is what runs while its bridge is unavailable.
-    public static func displayed(_ action: EdgeAction, backlightAvailable: Bool) -> EdgeAction {
-        action == .keyboardBacklight && !backlightAvailable ? .media : action
-    }
 }
 
-/// The action each edge of the trackpad diagram shows: what the engine actually runs for these settings, including
-/// the actions turned off while Accessibility is missing.
-public struct DiagramEdges: Equatable, Sendable {
-    public var left: EdgeAction
-    public var right: EdgeAction
-    public var top: EdgeAction
-    public var bottom: EdgeAction
-
-    public init(left: EdgeAction, right: EdgeAction, top: EdgeAction, bottom: EdgeAction) {
-        self.left = left
-        self.right = right
-        self.top = top
-        self.bottom = bottom
-    }
-
-    /// The All Apps edges.
-    public init(settings: Settings, backlightAvailable: Bool, accessibilityTrusted: Bool) {
+public extension EdgeActions {
+    /// The All Apps edges the trackpad diagram shows: what the engine actually runs for `settings`, including the
+    /// actions turned off while Accessibility is missing.
+    static func diagram(settings: Settings, backlightAvailable: Bool, accessibilityTrusted: Bool) -> EdgeActions {
         let config = ConfigMapper.engineConfig(
             from: settings,
             backlightAvailable: backlightAvailable,
             accessibilityTrusted: accessibilityTrusted,
             frontmostBundleID: nil
         )
-        self.init(left: config.left, right: config.right, top: config.top, bottom: config.bottom)
+        return EdgeActions(left: config.left, right: config.right, top: config.top, bottom: config.bottom)
     }
 }
