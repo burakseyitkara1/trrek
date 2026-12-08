@@ -67,7 +67,7 @@ extension Coordinator {
         let satisfied = holdKeyTracker.isSatisfied
         pipeline?.withEngine { $0.setHoldKeySatisfied(satisfied) }
         startPipeline()
-        statusMenu?.refresh()
+        statusMenu?.refreshIcon()
     }
 
     /// The pipeline stopped itself because a first frame was implausible; it stays stopped until the next wake or
@@ -76,7 +76,7 @@ extension Coordinator {
         dispatcher?.releaseAll()
         trackpadIssue = .dataUnavailable
         appLogger.error("multitouch stopped: trackpad data unavailable")
-        statusMenu?.refresh()
+        statusMenu?.refreshIcon()
     }
 
     private static func issue(for error: any Error) -> TrackpadIssue {
@@ -183,7 +183,7 @@ extension Coordinator {
         }
         let config = engineConfig()
         pipeline?.withEngine { $0.update(config: config) }
-        statusMenu?.refresh()
+        statusMenu?.refreshIcon()
         windows.settingsModel?.accessibilityGranted = trusted
         windows.welcomeModel?.accessibilityGranted = trusted
     }

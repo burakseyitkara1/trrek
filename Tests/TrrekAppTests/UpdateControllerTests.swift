@@ -153,8 +153,9 @@ struct UpdateControllerTests {
             open: { opened.append($0) },
             automatic: { automatic }
         )
-        controller.onRowChange = { row in
+        controller.onChange = { [unowned controller] in
             #expect(Thread.isMainThread)
+            let row = controller.row
             if rows.last != .some(row) {
                 rows.append(row)
             }
@@ -176,7 +177,11 @@ struct UpdateControllerTests {
         let harness = try Self.harness()
         defer { harness.tearDown() }
         var changes = 0
-        harness.controller.onChange = { changes += 1 }
+        let recordRow = harness.controller.onChange
+        harness.controller.onChange = {
+            changes += 1
+            recordRow?()
+        }
 
         harness.controller.checkAutomatically(.launch)
         try await waitUntil { harness.controller.availableUpdate != nil && !harness.controller.isChecking }
