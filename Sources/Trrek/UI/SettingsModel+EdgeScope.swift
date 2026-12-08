@@ -61,12 +61,12 @@ extension SettingsModel {
     /// The action `edge` runs in the shown scope, as the diagram shows it (the keyboard backlight as media control
     /// while its bridge is unavailable).
     func shownEdgeAction(_ edge: Edge) -> EdgeAction {
-        EdgeChoices.displayed(settings.edgeActions(for: edgeScope)[edge], backlightAvailable: backlightAvailable)
+        ConfigMapper.effective(settings.edgeActions(for: edgeScope)[edge], backlightAvailable: backlightAvailable)
     }
 
     /// The first item of an app's edge menu on the diagram: "Same as All Apps (<the All Apps action>)".
     func inheritedEdgeTitle(for edge: Edge) -> String {
-        let action = EdgeChoices.displayed(settings[edge: edge], backlightAvailable: backlightAvailable)
+        let action = ConfigMapper.effective(settings[edge: edge], backlightAvailable: backlightAvailable)
         let name = SettingsLabels.title(for: action)
         return String(localized: "Same as All Apps (\(name))", bundle: .main)
     }

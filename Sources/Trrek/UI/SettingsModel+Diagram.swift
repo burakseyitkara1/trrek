@@ -97,7 +97,7 @@ extension SettingsModel {
     /// Apps). The keyboard backlight shows as media control while its bridge is missing.
     func edgeMenuSelection(for edge: Edge) -> EdgeAction? {
         let chosen = edgeScope == nil ? settings[edge: edge] : edgeOverride(edge)
-        return chosen.map { EdgeChoices.displayed($0, backlightAvailable: backlightAvailable) }
+        return chosen.map { ConfigMapper.effective($0, backlightAvailable: backlightAvailable) }
     }
 
     /// Sets `edge` in the shown scope; `nil` makes an app's edge the same as All Apps (and is ignored for All Apps).

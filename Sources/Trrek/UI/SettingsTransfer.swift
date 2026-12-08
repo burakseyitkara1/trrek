@@ -81,10 +81,11 @@ struct SettingsTransferAlerts: ViewModifier {
 }
 
 @MainActor
-private enum SettingsPanels {
-    /// Shows `panel` as a sheet on the settings window and passes the chosen file to `completion`. The window
-    /// comes from the model rather than `NSApp.keyWindow`, which is `nil` when the click that reaches the button is
-    /// also the one that brings trrek to the front; without a visible window the panel runs on its own.
+enum SettingsPanels {
+    /// Shows `panel` as a sheet on the settings window and passes the chosen file (the first one, when an open panel
+    /// allows several) to `completion`; nothing is passed when it is cancelled. The window comes from the model
+    /// rather than `NSApp.keyWindow`, which is `nil` when the click that reaches the button is also the one that
+    /// brings trrek to the front; without a visible window the panel runs on its own.
     static func present(_ panel: NSSavePanel, from model: SettingsModel, completion: @escaping (URL) -> Void) {
         guard let window = model.window ?? NSApp.keyWindow, window.isVisible else {
             if panel.runModal() == .OK, let url = panel.url {

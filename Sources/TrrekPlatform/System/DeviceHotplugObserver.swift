@@ -26,7 +26,7 @@ public final class DeviceHotplugObserver {
         for type in [kIOMatchedNotification, kIOTerminatedNotification] {
             var iterator: io_iterator_t = 0
             let result = IOServiceAddMatchingNotification(
-                port, type, IOServiceMatching("AppleMultitouchDevice"), hotplugCallback, context, &iterator
+                port, type, IOServiceMatching(MultitouchRegistryKeys.deviceClass), hotplugCallback, context, &iterator
             )
             guard result == KERN_SUCCESS else {
                 platformLogger.error("device notification failed: \(result, privacy: .public)")

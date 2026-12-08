@@ -14,9 +14,12 @@ public enum MediaKey: Int32, Sendable {
     case illuminationDown = 22
 }
 
-public enum MediaKeyPoster {
+/// Media keys posted to the system, stamped as trrek's own.
+public struct MediaKeyPoster: MediaKeyPosting {
+    public init() {}
+
     /// Posts a media key press. `fine` adds Option+Shift for quarter-step adjustments.
-    public static func post(_ key: MediaKey, fine: Bool) {
+    public func post(_ key: MediaKey, fine: Bool) {
         let flags: NSEvent.ModifierFlags = fine ? [.option, .shift] : []
         for state in [0x0A, 0x0B] {
             let data1 = Int((key.rawValue << 16) | Int32(state << 8))

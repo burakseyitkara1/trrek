@@ -313,9 +313,9 @@ final class Coordinator {
         externalBrightnessAvailable = externalBrightness != nil
         appLogger.info("external brightness available: \(externalBrightness != nil, privacy: .public)")
         let dispatcher = CommandDispatcher(
-            mediaKeys: SystemMediaKeys(),
-            keys: SystemKeys(),
-            mouse: SystemMouse(),
+            mediaKeys: MediaKeyPoster(),
+            keys: KeyPoster(),
+            mouse: MousePoster(),
             haptics: haptics,
             freezer: freezer,
             backlight: backlight,

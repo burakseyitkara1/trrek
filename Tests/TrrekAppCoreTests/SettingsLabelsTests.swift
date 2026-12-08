@@ -69,29 +69,26 @@ import TrrekPlatform
     #expect(EdgeChoices.caption(for: .scrubVideo, backlightAvailable: true) == "Uses ← and → in the front app")
     #expect(EdgeChoices.caption(for: .keyboardBacklight, backlightAvailable: false) == "Not available on this Mac")
     #expect(EdgeChoices.caption(for: .keyboardBacklight, backlightAvailable: true) == nil)
-    #expect(EdgeChoices.displayed(.keyboardBacklight, backlightAvailable: false) == .media)
-    #expect(EdgeChoices.displayed(.keyboardBacklight, backlightAvailable: true) == .keyboardBacklight)
-    #expect(EdgeChoices.displayed(.switchApps, backlightAvailable: false) == .switchApps)
 }
 
 @Test func diagramEdgesFollowSettings() {
     var settings = Settings()
-    var edges = DiagramEdges(settings: settings, backlightAvailable: true, accessibilityTrusted: true)
-    #expect(edges == DiagramEdges(left: .brightness, right: .volume, top: .switchApps, bottom: .keyboardBacklight))
+    var edges = EdgeActions.diagram(settings: settings, backlightAvailable: true, accessibilityTrusted: true)
+    #expect(edges == EdgeActions(left: .brightness, right: .volume, top: .switchApps, bottom: .keyboardBacklight))
 
-    edges = DiagramEdges(settings: settings, backlightAvailable: false, accessibilityTrusted: true)
+    edges = EdgeActions.diagram(settings: settings, backlightAvailable: false, accessibilityTrusted: true)
     #expect(edges.bottom == .media)
 
     settings.leftEdge = .volume
     settings.rightEdge = .brightness
     settings.topEdge = .scrubVideo
     settings.bottomEdge = .off
-    edges = DiagramEdges(settings: settings, backlightAvailable: true, accessibilityTrusted: true)
-    #expect(edges == DiagramEdges(left: .volume, right: .brightness, top: .scrubVideo, bottom: .off))
+    edges = EdgeActions.diagram(settings: settings, backlightAvailable: true, accessibilityTrusted: true)
+    #expect(edges == EdgeActions(left: .volume, right: .brightness, top: .scrubVideo, bottom: .off))
 
     settings.leftEdge = .keyboardBacklight
     settings.rightEdge = .switchDesktops
-    edges = DiagramEdges(settings: settings, backlightAvailable: false, accessibilityTrusted: true)
+    edges = EdgeActions.diagram(settings: settings, backlightAvailable: false, accessibilityTrusted: true)
     #expect(edges.left == .media)
     #expect(edges.right == .switchDesktops)
 }
@@ -110,8 +107,8 @@ import TrrekPlatform
 }
 
 @Test func diagramEdgesShowTheGatedActions() {
-    let edges = DiagramEdges(settings: Settings(), backlightAvailable: true, accessibilityTrusted: false)
-    #expect(edges == DiagramEdges(left: .off, right: .off, top: .off, bottom: .keyboardBacklight))
+    let edges = EdgeActions.diagram(settings: Settings(), backlightAvailable: true, accessibilityTrusted: false)
+    #expect(edges == EdgeActions(left: .off, right: .off, top: .off, bottom: .keyboardBacklight))
 }
 
 @Test func accessibilityNeededNamesTheControls() {

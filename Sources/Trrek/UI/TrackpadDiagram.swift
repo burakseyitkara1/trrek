@@ -133,12 +133,11 @@ struct TrackpadDiagram: View {
                 .accessibilityLabel(SettingsLabels.title(for: edge))
                 .accessibilityValue(item.valueTitle)
         case nil:
-            let edges = DiagramEdges(
+            let action = EdgeActions.diagram(
                 settings: settings,
                 backlightAvailable: backlightAvailable,
                 accessibilityTrusted: accessibilityGranted
-            )
-            let action = Self.action(of: edge, in: edges)
+            )[edge]
             EdgeUnit(
                 edge: edge,
                 action: action,
@@ -148,15 +147,6 @@ struct TrackpadDiagram: View {
                 active: false,
                 zones: zones
             )
-        }
-    }
-
-    private static func action(of edge: TrrekEngine.Edge, in edges: DiagramEdges) -> EdgeAction {
-        switch edge {
-        case .left: edges.left
-        case .right: edges.right
-        case .top: edges.top
-        case .bottom: edges.bottom
         }
     }
 

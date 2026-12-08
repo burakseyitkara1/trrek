@@ -29,6 +29,11 @@ enum MultitouchRegistryKeys {
     static let builtIn = "MT Built-In"
 }
 
+/// The value of an I/O Registry entry's property, or `nil` when the entry has none.
+func registryProperty(_ entry: io_registry_entry_t, _ key: String) -> Any? {
+    IORegistryEntryCreateCFProperty(entry, key as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue()
+}
+
 /// Function pointers for the trackpad haptic actuator.
 public struct ActuatorSymbols: Sendable {
     public let createFromDeviceID: @convention(c) (UInt64) -> Unmanaged<CFTypeRef>?
@@ -87,14 +92,7 @@ public enum PrivateSymbols {
         let raw: UnsafeMutableRawPointer?
     }
 
-    private static let handle: Handle = {
-        let raw = dlopen(frameworkPath, RTLD_NOW)
-        if raw == nil {
-            let reason = dlerror().map { String(cString: $0) } ?? "unknown error"
-            platformLogger.error("dlopen failed: \(reason, privacy: .public)")
-        }
-        return Handle(raw: raw)
-    }()
+    private static let handle = load(frameworkPath)
 
     public static let multitouch: MultitouchSymbols? = {
         guard
@@ -158,11 +156,7 @@ public enum PrivateSymbols {
         "/System/Library/PrivateFrameworks/CoreBrightness.framework/CoreBrightness"
 
     public static let coreBrightness: CoreBrightnessSymbols? = {
-        guard dlopen(coreBrightnessPath, RTLD_NOW) != nil else {
-            let reason = dlerror().map { String(cString: $0) } ?? "unknown error"
-            platformLogger.error("brightness framework unavailable: \(reason, privacy: .public)")
-            return nil
-        }
+        guard load(coreBrightnessPath).raw != nil else { return nil }
         return CoreBrightnessSymbols(
             clientClassName: "KeyboardBrightnessClient",
             copyKeyboardIDsSelector: "copyKeyboardBacklightIDs",
@@ -173,14 +167,7 @@ public enum PrivateSymbols {
 
     private static let ioKitPath = "/System/Library/Frameworks/IOKit.framework/IOKit"
 
-    private static let ioKitHandle: Handle = {
-        let raw = dlopen(ioKitPath, RTLD_NOW)
-        if raw == nil {
-            let reason = dlerror().map { String(cString: $0) } ?? "unknown error"
-            platformLogger.error("dlopen failed: \(reason, privacy: .public)")
-        }
-        return Handle(raw: raw)
-    }()
+    private static let ioKitHandle = load(ioKitPath)
 
     public static let avService: AVServiceSymbols? = {
         typealias Transfer = @convention(c) (CFTypeRef, UInt32, UInt32, UnsafeMutableRawPointer, UInt32) -> IOReturn
@@ -203,7 +190,7 @@ public enum PrivateSymbols {
         "/System/Library/PrivateFrameworks/DisplayServices.framework/DisplayServices"
 
     public static let displayServices: DisplayServicesSymbols? = {
-        let handle = Handle(raw: dlopen(displayServicesPath, RTLD_NOW))
+        let handle = load(displayServicesPath)
         guard let get = resolve(
             "DisplayServicesGetBrightness",
             as: (@convention(c) (CGDirectDisplayID, UnsafeMutablePointer<Float>) -> Int32).self,
@@ -214,6 +201,16 @@ public enum PrivateSymbols {
         }
         return DisplayServicesSymbols(getBrightness: get)
     }()
+
+    /// Loads the library at `path`; a library that cannot be loaded is logged and gives a handle without symbols.
+    private static func load(_ path: String) -> Handle {
+        let raw = dlopen(path, RTLD_NOW)
+        if raw == nil {
+            let reason = dlerror().map { String(cString: $0) } ?? "unknown error"
+            platformLogger.error("dlopen failed: \(reason, privacy: .public)")
+        }
+        return Handle(raw: raw)
+    }
 
     private static func resolve<T>(_ name: String, as type: T.Type) -> T? {
         resolve(name, as: type, in: handle)
