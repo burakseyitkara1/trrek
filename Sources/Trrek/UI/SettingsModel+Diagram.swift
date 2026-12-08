@@ -64,7 +64,6 @@ struct DiagramEdgeItem: Equatable {
 
 /// What the diagram shows on one corner in the Edges and Corners & Taps tabs.
 struct DiagramCornerItem: Equatable {
-    let corner: Corner
     let action: CornerAction
     let note: DiagramNote?
 }
@@ -157,7 +156,7 @@ extension SettingsModel {
     func diagramCorner(_ corner: Corner) -> DiagramCornerItem {
         let action = settings[corner: corner]
         let gated = ConfigMapper.gated(action, accessibilityTrusted: accessibilityGranted) != action
-        return DiagramCornerItem(corner: corner, action: action, note: gated ? .needsAccessibility : nil)
+        return DiagramCornerItem(action: action, note: gated ? .needsAccessibility : nil)
     }
 
     /// Whether any edge of the shown scope waits for Accessibility access.

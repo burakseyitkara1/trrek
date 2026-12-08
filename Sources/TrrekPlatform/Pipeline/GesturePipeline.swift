@@ -8,13 +8,6 @@ public enum PipelineError: Error {
     case noDevices
 }
 
-/// What `GesturePipeline.onDataUnavailable` reports.
-public enum PipelineIssue: Sendable {
-    /// A device's first frame had contact states, positions or sizes outside any plausible range: the contact
-    /// layout the framework delivers is not the one trrek reads.
-    case dataUnavailable
-}
-
 /// Feeds raw multitouch frames into a `GestureEngine`.
 ///
 /// Thread model:
@@ -23,7 +16,7 @@ public enum PipelineIssue: Sendable {
 /// - Every other engine call (`noteKeyDown`, `setHoldKeySatisfied`, `setPaused`, `update(config:)`,
 ///   `updateWhenIdle(config:)`, `reset()`) must go through `withEngine`, which takes the same lock. The lock is not
 ///   recursive: neither the sink nor a `withEngine` body may call back into the pipeline.
-/// - `start()`, `stop()` and `restart()` are called from one thread (the main thread in the app).
+/// - `start()` and `stop()` are called from one thread (the main thread in the app).
 /// - The first frame with touching contacts (or a contact in an unknown state) from each device is checked for
 ///   known contact states and plausible positions and sizes; a failure stops the pipeline on the main thread and is
 ///   reported through `onDataUnavailable`.
@@ -110,9 +103,10 @@ public final class GesturePipeline: @unchecked Sendable {
     /// calls `start()`, for example to open each trackpad's haptic actuator.
     public private(set) var devices: [MultitouchDeviceInfo] = []
 
-    /// Called on the main thread after the pipeline stopped itself because a device's first frame failed the
-    /// sanity check. Set it on the main thread before `start()`.
-    public var onDataUnavailable: (@Sendable (PipelineIssue) -> Void)?
+    /// Called on the main thread after the pipeline stopped itself because a device's first frame had contact
+    /// states, positions or sizes outside any plausible range: the contact layout the framework delivers is not the
+    /// one trrek reads. Set it on the main thread before `start()`.
+    public var onDataUnavailable: (@Sendable () -> Void)?
 
     /// `clock` reads system uptime; tests inject a fixed one.
     public init(engine: GestureEngine, clock: @escaping @Sendable () -> TimeInterval = GesturePipeline.uptime) {
@@ -182,15 +176,6 @@ public final class GesturePipeline: @unchecked Sendable {
             settle(frameIndex: nil)
         }
         isRunning = false
-    }
-
-    /// Stops and starts again, for example after wake or a device change. Failures are logged.
-    public func restart() {
-        do {
-            try start()
-        } catch {
-            platformLogger.error("pipeline restart failed", error)
-        }
     }
 
     /// Runs `body` with exclusive access to the engine, under the same lock that guards frame processing.
@@ -385,7 +370,7 @@ private extension GesturePipeline {
         DispatchQueue.main.async { [weak self] in
             guard let self, locked({ self.generation == reported }) else { return }
             stop()
-            onDataUnavailable?(.dataUnavailable)
+            onDataUnavailable?()
         }
     }
 }

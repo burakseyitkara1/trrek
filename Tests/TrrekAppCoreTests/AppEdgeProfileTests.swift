@@ -135,8 +135,7 @@ struct AppEdgeProfileTests {
         settings.updateEdgeProfile(for: Self.browser) { $0[edge: .top] = .switchTabs }
         settings.updateEdgeProfile(for: "com.example.missing") { $0[edge: .top] = .zoom }
         #expect(settings.edgeProfile(for: Self.browser)?.top == .switchTabs)
-        #expect(settings.edgeProfile(for: Self.player)?.hasOverrides == false)
-        #expect(settings.edgeProfile(for: Self.browser)?.hasOverrides == true)
+        #expect(settings.edgeProfile(for: Self.player) == AppEdgeProfile(bundleID: Self.player))
         #expect(settings.appEdgeProfiles.count == 2)
         #expect(settings.edgeProfile(for: nil) == nil)
     }
@@ -185,16 +184,9 @@ struct AppEdgeProfileTests {
         #expect(untrusted.right == .off)
     }
 
-    @Test func diagramShowsTheScopesEdges() {
+    @Test func diagramShowsTheAllAppsEdges() {
         var settings = Settings()
         settings.appEdgeProfiles = [AppEdgeProfile(bundleID: Self.browser, top: .switchTabs)]
-        let app = DiagramEdges(
-            settings: settings,
-            backlightAvailable: true,
-            accessibilityTrusted: true,
-            bundleID: Self.browser
-        )
-        #expect(app.top == .switchTabs)
         #expect(DiagramEdges(settings: settings, backlightAvailable: true, accessibilityTrusted: true).top
             == .switchApps)
     }

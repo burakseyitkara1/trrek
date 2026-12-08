@@ -1,11 +1,11 @@
 # Swift Package Manager
 .build/
 .swiftpm/
-# Xcode (ileride açılırsa)
+# Xcode (if a project is ever opened)
 xcuserdata/
 *.xcuserstate
 DerivedData/
-# Derleme çıktıları
+# Build output
 dist/
 build/
 *.app
@@ -13,7 +13,7 @@ build/
 *.zip
 # macOS
 .DS_Store
-# Claude Code yerel ayarları
+# Local agent settings
 .claude/settings.local.json
 # Icon build artifacts
 *.icns

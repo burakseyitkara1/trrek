@@ -168,7 +168,7 @@ extension SessionFileDownloaderTests {
 
         let image = try await downloader.download(release, to: folder) { reports.add($0, $1) }
 
-        #expect(try Data(contentsOf: image.file) == ScriptedStub.body)
+        #expect(try Data(contentsOf: image) == ScriptedStub.body)
         #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path) == [release.diskImageName])
         #expect(ScriptedStub.requests == 3)
         #expect(waits.all == [.seconds(2), .seconds(5)])
@@ -221,9 +221,9 @@ extension SessionFileDownloaderTests {
 
         ScriptedStub.play([.failure(.timedOut), .status(200)])
         let image = try await downloader.download(release, to: folder)
-        #expect(try Data(contentsOf: image.file) == ScriptedStub.body)
+        #expect(try Data(contentsOf: image) == ScriptedStub.body)
         #expect(ScriptedStub.requests == 2)
-        try FileManager.default.removeItem(at: image.file)
+        try FileManager.default.removeItem(at: image)
 
         ScriptedStub.play([.status(404), .status(200)])
         await #expect(throws: ReleaseFeedError.httpStatus(404)) {

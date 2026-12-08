@@ -42,8 +42,6 @@ struct TrackpadDiagram: View {
     let accessibilityGranted: Bool
     var editing: Editing?
     var maxHeight: CGFloat = TrackpadDiagram.size.height
-    /// The app whose edges the zones show; `nil` for the All Apps edges. Corners are the same for every app.
-    var bundleID: String?
     /// The trackpad the zones are drawn to scale with.
     var trackpad: TrackpadSize = .typical
 
@@ -138,8 +136,7 @@ struct TrackpadDiagram: View {
             let edges = DiagramEdges(
                 settings: settings,
                 backlightAvailable: backlightAvailable,
-                accessibilityTrusted: accessibilityGranted,
-                bundleID: bundleID
+                accessibilityTrusted: accessibilityGranted
             )
             let action = Self.action(of: edge, in: edges)
             EdgeUnit(

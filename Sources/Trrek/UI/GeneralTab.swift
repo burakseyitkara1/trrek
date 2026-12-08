@@ -155,7 +155,7 @@ private struct UpdateLine: View {
                 }
             } else {
                 Button("Check Now") { model.checkForUpdatesNow() }
-                    .disabled(model.isUpdateBusy || model.isCheckingForUpdates)
+                    .disabled(model.isCheckingForUpdates)
             }
         }
     }

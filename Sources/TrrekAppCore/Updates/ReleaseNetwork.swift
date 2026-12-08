@@ -297,19 +297,6 @@ final class DownloadDelegate: NSObject, URLSessionDownloadDelegate, @unchecked S
     }
 }
 
-/// A downloaded disk image.
-public struct DownloadedDiskImage: Equatable, Sendable {
-    public let file: URL
-    /// Whether the quarantine attribute was set, as on a browser download. Only logged (when it could not be set):
-    /// trrek checks the signature and notarization itself before installing.
-    public let isQuarantined: Bool
-
-    public init(file: URL, isQuarantined: Bool) {
-        self.file = file
-        self.isQuarantined = isQuarantined
-    }
-}
-
 /// Downloads a release's disk image into a folder, replacing a file of the same name. A transient failure restarts
 /// the download from the start (`RetryPolicy`); a failed try keeps no file.
 public struct UpdateDownloader: Sendable {
@@ -323,13 +310,14 @@ public struct UpdateDownloader: Sendable {
     }
 
     /// Downloads `release`'s disk image to `folder/trrek-vX.Y.Z.dmg` (creating the folder) and marks it as
-    /// downloaded from the internet, like a browser download. Once a retry is decided (before its wait), `progress` is
-    /// told the size is unknown again, so the row's progress starts over while it waits.
+    /// downloaded from the internet, like a browser download (a failure to mark it is only logged: trrek checks the
+    /// signature and notarization itself before installing); returns the file. Once a retry is decided (before its
+    /// wait), `progress` is told the size is unknown again, so the row's progress starts over while it waits.
     public func download(
         _ release: ReleaseInfo,
         to folder: URL,
         progress: @escaping DownloadProgress = { _, _ in }
-    ) async throws -> DownloadedDiskImage {
+    ) async throws -> URL {
         let client = client
         let temporary = try await retry.run(
             "download",
@@ -344,8 +332,8 @@ public struct UpdateDownloader: Sendable {
             try? FileManager.default.removeItem(at: temporary)
             throw error
         }
-        let quarantined = Self.markQuarantined(destination, source: release.diskImageURL)
-        return DownloadedDiskImage(file: destination, isQuarantined: quarantined)
+        Self.markQuarantined(destination, source: release.diskImageURL)
+        return destination
     }
 
     /// Moves `source` to `destination`, removing a file already there.
@@ -357,8 +345,8 @@ public struct UpdateDownloader: Sendable {
         try manager.moveItem(at: source, to: destination)
     }
 
-    /// Adds the quarantine attribute a browser download gets; returns whether it was set.
-    static func markQuarantined(_ file: URL, source: URL) -> Bool {
+    /// Adds the quarantine attribute a browser download gets.
+    static func markQuarantined(_ file: URL, source: URL) {
         var values = URLResourceValues()
         values.quarantineProperties = [
             "LSQuarantineAgentName": "trrek",
@@ -368,10 +356,8 @@ public struct UpdateDownloader: Sendable {
         var file = file
         do {
             try file.setResourceValues(values)
-            return true
         } catch {
             appLogger.error("download quarantine failed", error)
-            return false
         }
     }
 }

@@ -97,7 +97,6 @@ struct ReleaseInfoTests {
         #expect(release.diskImageURL.absoluteString
             == "https://github.com/burakseyitkara1/trrek/releases/download/v0.3.0/trrek-v0.3.0.dmg")
         #expect(release.diskImageName == "trrek-v0.3.0.dmg")
-        #expect(release.notes.hasPrefix("- Export Settings…"))
     }
 
     @Test func malformedAnswersAreRefused() throws {
@@ -183,35 +182,6 @@ struct ReleaseInfoTests {
             #expect(!error.message.isEmpty)
         }
         #expect(ReleaseFeedError.httpStatus(403).message.contains("403"))
-    }
-
-    @Test func excerptShowsBulletsWithoutCodeMarks() {
-        let notes = "- Export to a `.trrek` file\n* Turkish\n\nPlain line  \n"
-        #expect(ReleaseInfo.excerpt(of: notes) == "• Export to a .trrek file\n• Turkish\n\nPlain line")
-        #expect(ReleaseInfo.excerpt(of: "  \n") == "")
-        // Notes edited on the web end their lines with \r\n.
-        #expect(ReleaseInfo.excerpt(of: "- a\r\n- `b`\r\n\r\nc\r\n") == "• a\n• b\n\nc")
-    }
-
-    @Test func excerptIsCutAtALineOrWordEnd() {
-        let line = String(repeating: "word ", count: 30) // 150 characters
-        let notes = (0 ..< 8).map { _ in "- " + line }.joined(separator: "\n")
-        let excerpt = ReleaseInfo.excerpt(of: notes, limit: 600)
-        #expect(excerpt.count <= 601)
-        #expect(excerpt.hasSuffix("word…"))
-        #expect(!excerpt.contains("\n…"))
-        // Cut after the third full line: the fourth would pass the limit.
-        #expect(excerpt.split(separator: "\n").count == 3)
-        #expect(ReleaseInfo.excerpt(of: notes.replacingOccurrences(of: "\n", with: "\r\n"), limit: 600) == excerpt)
-
-        let words = String(repeating: "abc ", count: 200)
-        let cut = ReleaseInfo.excerpt(of: words, limit: 50)
-        #expect(cut.count <= 51)
-        #expect(cut.hasSuffix("abc…"))
-
-        let fixture = ReleaseInfo.excerpt(of: (try? ReleaseInfo.decode(UpdateFixtures.latestRelease))?.notes ?? "")
-        #expect(fixture.count <= 601)
-        #expect(fixture.hasPrefix("• Export Settings…"))
     }
 }
 
@@ -299,11 +269,9 @@ struct UpdateDownloaderTests {
         try Data("old".utf8).write(to: destination)
 
         let downloader = UpdateDownloader(client: FakeFileDownloader(contents: Data("new".utf8)), retry: .never)
-        let image = try await downloader.download(release, to: folder)
-        let file = image.file
+        let file = try await downloader.download(release, to: folder)
 
         #expect(file == destination)
-        #expect(image.isQuarantined)
         #expect(try Data(contentsOf: file) == Data("new".utf8))
         #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path) == ["trrek-v0.3.0.dmg"])
         let quarantine = try file.resourceValues(forKeys: [.quarantinePropertiesKey]).quarantineProperties

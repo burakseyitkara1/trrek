@@ -34,13 +34,8 @@ public enum OverlayContent {
         return String(localized: "\(percent)%", bundle: .main)
     }
 
-    /// The net scrub distance as signed seconds ("+15 s", "\u{2212}10 s", "0 s"), assuming 5 s per step.
     /// The unit `ScrubLabel` ends its text with.
     private static let scrubUnitSuffix = " s"
-
-    public static func scrubLabel(steps: Int) -> String {
-        ScrubLabel.text(steps: steps)
-    }
 
     public static func symbol(for kind: OverlayKind) -> String {
         switch kind {

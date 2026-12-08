@@ -254,7 +254,7 @@ public final class CommandDispatcher: CommandSink, @unchecked Sendable {
 
     /// Steps the backlight and shows its level; at a bound it shows the level without stepping.
     private func stepBacklight(_ direction: Int, fine: Bool, _ state: inout State) {
-        guard let backlight, backlight.isAvailable else { return }
+        guard let backlight else { return }
         let current = backlight.level()
         if skipAtLimit(.keyboardBacklight, direction, level: current, &state) {
             overlay?.show(kind: .keyboardBacklight, level: current ?? 0, label: nil)
@@ -331,7 +331,7 @@ public final class CommandDispatcher: CommandSink, @unchecked Sendable {
 }
 
 /// The scrub overlay's text. It lives in the platform layer because the dispatcher builds it; `OverlayContent`
-/// re-exposes it for the app layer.
+/// translates it on the main thread.
 public enum ScrubLabel {
     /// The net scrub distance as signed seconds ("+15 s", "\u{2212}10 s", "0 s"), assuming 5 s per step.
     public static func text(steps: Int) -> String {

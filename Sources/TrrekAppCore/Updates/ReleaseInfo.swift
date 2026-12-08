@@ -19,7 +19,7 @@ public enum ReleaseFeedError: Error, Equatable, Sendable {
     /// `SessionFileDownloader.maximumSize`).
     case tooLarge
 
-    /// The explanation shown in the "Couldn't check for updates" alert.
+    /// Why the check failed, as the menu row and General show it.
     public var message: String {
         switch self {
         case .malformed:
@@ -43,14 +43,11 @@ public struct ReleaseInfo: Codable, Equatable, Sendable {
     public let pageURL: URL
     /// The disk image to download.
     public let diskImageURL: URL
-    /// The release notes as published (Markdown list items).
-    public let notes: String
 
-    public init(version: SemanticVersion, pageURL: URL, diskImageURL: URL, notes: String) {
+    public init(version: SemanticVersion, pageURL: URL, diskImageURL: URL) {
         self.version = version
         self.pageURL = pageURL
         self.diskImageURL = diskImageURL
-        self.notes = notes
     }
 
     /// The disk image's file name for `version`: `trrek-vX.Y.Z.dmg`.
@@ -110,35 +107,9 @@ public struct ReleaseInfo: Codable, Equatable, Sendable {
         guard let page = release.htmlURL.flatMap(URL.init(string:)),
               let link = asset.browserDownloadURL.flatMap(URL.init(string:))
         else { throw .unexpectedLink }
-        let info = ReleaseInfo(version: version, pageURL: page, diskImageURL: link, notes: release.body ?? "")
+        let info = ReleaseInfo(version: version, pageURL: page, diskImageURL: link)
         guard info.hasExpectedLinks else { throw .unexpectedLink }
         return info
-    }
-
-    // MARK: - Notes
-
-    /// The notes for an alert: line ends (also `\r\n` from notes edited on the web) made `\n`, list markers as
-    /// bullets, code marks removed, cut at a line or word end to at most `limit` characters with an ellipsis.
-    public static func excerpt(of notes: String, limit: Int = 600) -> String {
-        let split = notes.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
-        let lines = split.map { line -> String in
-            let trimmed = line.trimmingCharacters(in: .whitespaces)
-            let text = trimmed.replacingOccurrences(of: "`", with: "")
-            if text.hasPrefix("- ") || text.hasPrefix("* ") {
-                return "• " + text.dropFirst(2)
-            }
-            return text
-        }
-        let text = lines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
-        guard text.count > limit else { return text }
-        let head = text.prefix(limit)
-        // The last full line when it keeps at least half of the limit, else the last full word.
-        var cut = head.lastIndex { $0 == " " || $0.isNewline } ?? head.endIndex
-        let lineEnd = head.lastIndex(where: \.isNewline)
-        if let lineEnd, head.distance(from: head.startIndex, to: lineEnd) >= limit / 2 {
-            cut = lineEnd
-        }
-        return head[..<cut].trimmingCharacters(in: .whitespacesAndNewlines) + "…"
     }
 }
 
@@ -146,7 +117,6 @@ public struct ReleaseInfo: Codable, Equatable, Sendable {
 private struct FeedRelease: Decodable {
     let tagName: String?
     let htmlURL: String?
-    let body: String?
     let draft: Bool?
     let prerelease: Bool?
     let assets: [FeedAsset]?
@@ -154,7 +124,7 @@ private struct FeedRelease: Decodable {
     private enum CodingKeys: String, CodingKey {
         case tagName = "tag_name"
         case htmlURL = "html_url"
-        case body, draft, prerelease, assets
+        case draft, prerelease, assets
     }
 }
 

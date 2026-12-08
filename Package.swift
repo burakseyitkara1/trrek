@@ -57,7 +57,7 @@ let package = Package(
         ),
         .testTarget(
             name: "TrrekAppTests",
-            dependencies: ["Trrek", "TrrekAppCore", "TrrekEngine", "TrrekPlatform"],
+            dependencies: ["Trrek", "TrrekAppCore", "TrrekEngine"],
             swiftSettings: [.swiftLanguageMode(.v6)]
         )
     ]

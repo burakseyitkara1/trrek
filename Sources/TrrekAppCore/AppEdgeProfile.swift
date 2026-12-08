@@ -65,11 +65,6 @@ public struct AppEdgeProfile: Codable, Equatable, Hashable, Sendable {
             }
         }
     }
-
-    /// Whether at least one edge has its own action.
-    public var hasOverrides: Bool {
-        left != nil || right != nil || top != nil || bottom != nil
-    }
 }
 
 /// The action of each of the four edges.

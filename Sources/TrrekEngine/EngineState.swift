@@ -29,7 +29,6 @@ struct SlideData {
     var previous: Touch
     /// Distance along the edge not yet turned into steps, in mm (signed).
     var accumulatedMM: Float
-    var stepsEmitted: Int
     var lastFrameTime: TimeInterval
     /// Whether `freezeCursor(true)` was emitted at the start and must be undone at the end.
     var frozen: Bool

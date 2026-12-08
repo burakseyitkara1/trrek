@@ -39,9 +39,9 @@ import TrrekPlatform
 }
 
 @Test func scrubLabelShowsSignedSeconds() {
-    #expect(OverlayContent.scrubLabel(steps: 3) == "+15 s")
-    #expect(OverlayContent.scrubLabel(steps: -2) == "\u{2212}10 s")
-    #expect(OverlayContent.scrubLabel(steps: 0) == "0 s")
+    #expect(ScrubLabel.text(steps: 3) == "+15 s")
+    #expect(ScrubLabel.text(steps: -2) == "\u{2212}10 s")
+    #expect(ScrubLabel.text(steps: 0) == "0 s")
 }
 
 @Test func labelsReplaceTheBar() {
@@ -68,10 +68,10 @@ import TrrekPlatform
         "DDC yok",
         "+1000 sn",
         "\u{2212}1000 sn",
-        OverlayContent.scrubLabel(steps: 20),
-        OverlayContent.scrubLabel(steps: -20),
-        OverlayContent.scrubLabel(steps: 200),
-        OverlayContent.scrubLabel(steps: -200)
+        ScrubLabel.text(steps: 20),
+        ScrubLabel.text(steps: -20),
+        ScrubLabel.text(steps: 200),
+        ScrubLabel.text(steps: -200)
     ]
     for label in labels {
         #expect(width(label) <= OverlayLayout.maximumLabelWidth, "\(label)")

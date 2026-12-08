@@ -192,7 +192,6 @@ public final class GestureEngine: @unchecked Sendable {
             touchID: touch.id,
             previous: touch,
             accumulatedMM: alongMM,
-            stepsEmitted: 0,
             lastFrameTime: frame.timestamp,
             frozen: frozen
         )
@@ -218,7 +217,6 @@ public final class GestureEngine: @unchecked Sendable {
             emit(Geometry.stepCommand(for: slide.action, sign: sign, fine: config.precision))
             emit(.haptic(.step))
             slide.accumulatedMM -= Float(sign) * step
-            slide.stepsEmitted += 1
         }
         if abs(slide.accumulatedMM) >= threshold {
             // The cap was hit: drop the remaining distance instead of paying it out on later frames.

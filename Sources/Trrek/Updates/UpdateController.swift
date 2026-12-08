@@ -95,11 +95,6 @@ final class UpdateController {
         checker.isChecking
     }
 
-    /// Whether a check or an update runs; Check Now is disabled meanwhile.
-    var isBusy: Bool {
-        isChecking || isUpdating
-    }
-
     var lastCheck: Date? {
         checker.lastCheck
     }
@@ -215,7 +210,7 @@ final class UpdateController {
         let report: @MainActor (Int64, Int64) -> Void = { [weak self] received, expected in
             self?.progress(received: received, expected: expected, version: version)
         }
-        let image: DownloadedDiskImage
+        let image: URL
         do {
             image = try await downloader.download(release, to: cacheFolder) { received, expected in
                 DispatchQueue.main.async { report(received, expected) }
@@ -229,13 +224,13 @@ final class UpdateController {
         update(version) { $0.downloaded() }
         do {
             let staged = try await installer.prepare(
-                image: image.file,
+                image: image,
                 version: version,
                 current: checker.currentVersion
             )
             try await installer.install(staged)
         } catch {
-            removeDownload(image.file)
+            removeDownload(image)
             appLogger.error("update install failed: \(String(describing: error), privacy: .public)")
             if error.fallsBackToBrowser {
                 fallBackToBrowser(release)
@@ -244,7 +239,7 @@ final class UpdateController {
             }
             return
         }
-        removeDownload(image.file)
+        removeDownload(image)
         if !relaunch() {
             update(version) { $0.installedWithoutRelaunch() }
         }

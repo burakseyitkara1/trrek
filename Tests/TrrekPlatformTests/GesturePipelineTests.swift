@@ -121,9 +121,9 @@ private func isClose(_ value: TimeInterval?, _ expected: TimeInterval) -> Bool {
     #expect(pipeline.deviceCount == 0)
 }
 
-/// Records the issues a pipeline reports; written and read on the main thread.
+/// Counts the reports of unusable data; written and read on the main thread.
 private final class IssueRecorder: @unchecked Sendable {
-    var issues: [PipelineIssue] = []
+    var reports = 0
 }
 
 /// Lets the main queue run until `done` holds or a few seconds pass.
@@ -147,7 +147,7 @@ private func waitForMain(_ done: () -> Bool) async throws {
 func implausibleFirstFrameStopsThePipeline(_ bad: MTTouch) async throws {
     let (pipeline, sink) = makePipeline([deviceA])
     let recorder = IssueRecorder()
-    pipeline.onDataUnavailable = { recorder.issues.append($0) }
+    pipeline.onDataUnavailable = { recorder.reports += 1 }
     let base = GesturePipeline.uptime()
     // An empty frame is not checked; the first frame with a contact is.
     feed(pipeline, deviceA, [], timestamp: 100, uptime: base)
@@ -156,8 +156,8 @@ func implausibleFirstFrameStopsThePipeline(_ bad: MTTouch) async throws {
     feed(pipeline, deviceA, [contact(id: 2, state: 4, nx: 0.98, ny: 0.4)], timestamp: 100.02, uptime: base)
     #expect(pipeline.deviceCount == 0)
 
-    try await waitForMain { !recorder.issues.isEmpty }
-    #expect(recorder.issues == [.dataUnavailable])
+    try await waitForMain { recorder.reports > 0 }
+    #expect(recorder.reports == 1)
     #expect(!pipeline.isRunning)
     #expect(sink.commands.isEmpty)
 }
@@ -167,12 +167,12 @@ func implausibleFirstFrameStopsThePipeline(_ bad: MTTouch) async throws {
 func unknownContactStateFailsTheFirstFrame(_ state: Int32) async throws {
     let (pipeline, sink) = makePipeline([deviceA])
     let recorder = IssueRecorder()
-    pipeline.onDataUnavailable = { recorder.issues.append($0) }
+    pipeline.onDataUnavailable = { recorder.reports += 1 }
     let base = GesturePipeline.uptime()
     // With a drifted layout no contact may read as touching; the unknown state alone fails the check.
     feed(pipeline, deviceA, [contact(id: 1, state: state, nx: 0.5, ny: 0.5)], timestamp: 100, uptime: base)
-    try await waitForMain { !recorder.issues.isEmpty }
-    #expect(recorder.issues == [.dataUnavailable])
+    try await waitForMain { recorder.reports > 0 }
+    #expect(recorder.reports == 1)
     #expect(!pipeline.isRunning)
     #expect(sink.commands.isEmpty)
 }
@@ -181,13 +181,13 @@ func unknownContactStateFailsTheFirstFrame(_ state: Int32) async throws {
 @Test func onlyTheFirstFrameIsChecked() async throws {
     let (pipeline, _) = makePipeline([deviceA])
     let recorder = IssueRecorder()
-    pipeline.onDataUnavailable = { recorder.issues.append($0) }
+    pipeline.onDataUnavailable = { recorder.reports += 1 }
     let base = GesturePipeline.uptime()
     feed(pipeline, deviceA, [contact(id: 1, state: 4, nx: 0.5, ny: 0.5)], timestamp: 100, uptime: base)
     // Later frames go straight to the engine, which has its own guards.
     feed(pipeline, deviceA, [contact(id: 1, state: 4, nx: 2, ny: 0.5)], timestamp: 100.01, uptime: base)
     try await Task.sleep(for: .milliseconds(50))
-    #expect(recorder.issues.isEmpty)
+    #expect(recorder.reports == 0)
     #expect(pipeline.deviceCount == 1)
 }
 
@@ -195,7 +195,7 @@ func unknownContactStateFailsTheFirstFrame(_ state: Int32) async throws {
 @Test func firstFrameCheckIgnoresContactsThatAreNotTouching() async throws {
     let (pipeline, _) = makePipeline([deviceA])
     let recorder = IssueRecorder()
-    pipeline.onDataUnavailable = { recorder.issues.append($0) }
+    pipeline.onDataUnavailable = { recorder.reports += 1 }
     let base = GesturePipeline.uptime()
     // A hovering or lifting contact may carry out-of-range values; it neither fails nor uses up the check.
     feed(pipeline, deviceA, [contact(id: 1, state: 1, nx: 3, ny: 0.5)], timestamp: 100, uptime: base)
@@ -204,7 +204,7 @@ func unknownContactStateFailsTheFirstFrame(_ state: Int32) async throws {
         contact(id: 3, state: 5, nx: 0.5, ny: 0.5, majorAxis: 500)
     ], timestamp: 100.01, uptime: base)
     try await Task.sleep(for: .milliseconds(50))
-    #expect(recorder.issues.isEmpty)
+    #expect(recorder.reports == 0)
     #expect(pipeline.deviceCount == 1)
 }
 
@@ -212,12 +212,12 @@ func unknownContactStateFailsTheFirstFrame(_ state: Int32) async throws {
 @Test func firstTouchingFrameIsCheckedAfterNonTouchingOnes() async throws {
     let (pipeline, _) = makePipeline([deviceA])
     let recorder = IssueRecorder()
-    pipeline.onDataUnavailable = { recorder.issues.append($0) }
+    pipeline.onDataUnavailable = { recorder.reports += 1 }
     let base = GesturePipeline.uptime()
     feed(pipeline, deviceA, [contact(id: 1, state: 1)], timestamp: 100, uptime: base)
     feed(pipeline, deviceA, [contact(id: 1, state: 3, nx: 1.5, ny: 0.5)], timestamp: 100.01, uptime: base)
-    try await waitForMain { !recorder.issues.isEmpty }
-    #expect(recorder.issues == [.dataUnavailable])
+    try await waitForMain { recorder.reports > 0 }
+    #expect(recorder.reports == 1)
 }
 
 // MARK: - Watchdog

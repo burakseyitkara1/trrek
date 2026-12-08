@@ -38,7 +38,6 @@ struct EdgesTab: View {
                         accessibilityGranted: model.accessibilityGranted,
                         editing: .edges(model),
                         maxHeight: TrackpadDiagram.compactHeight,
-                        bundleID: model.edgeScope,
                         trackpad: model.diagramTrackpad
                     ),
                     caption: String(localized: "Click an edge in the diagram to change its action.", bundle: .main),
