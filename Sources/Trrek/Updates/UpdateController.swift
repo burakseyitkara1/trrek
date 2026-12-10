@@ -26,11 +26,9 @@ final class UpdateController {
     private let open: (URL) -> Void
     /// Whether automatic checks are on (the setting).
     private let automatic: () -> Bool
-    /// Called whenever `row` appears or disappears, or `isChecking` or `lastCheck` may have changed.
+    /// Called whenever `row`, `isChecking` or `lastCheck` may have changed, also for each visible step of the download
+    /// progress; on the main queue, which the run loop also serves while the menu is tracking.
     var onChange: (() -> Void)?
-    /// Called with `row` whenever it changes, also for each visible step of the download progress; on the main queue,
-    /// which the run loop also serves while the menu is tracking.
-    var onRowChange: ((UpdateRowState?) -> Void)?
 
     /// The update run once the row was chosen: the release it started with, and its progress or how it ended.
     private var flow: (release: ReleaseInfo, state: UpdateRowState)?
@@ -58,7 +56,7 @@ final class UpdateController {
         self.cacheFolder = cacheFolder
         self.open = open
         self.automatic = automatic
-        checker.onStateChange = { [weak self] in self?.changed() }
+        checker.onStateChange = { [weak self] in self?.onChange?() }
     }
 
     /// `~/Library/Caches/com.burakseyitkara.trrek/Updates`.
@@ -187,7 +185,7 @@ final class UpdateController {
         guard state.start() else { return }
         appLogger.notice("update \(release.version, privacy: .public) started")
         flow = (release, state)
-        changed()
+        onChange?()
         Task { await run(release) }
     }
 
@@ -255,7 +253,7 @@ final class UpdateController {
               flow.state.progress(received: received, expected: expected)
         else { return }
         self.flow = flow
-        onRowChange?(row)
+        onChange?()
     }
 
     /// Changes the running update's state, only when it is still the update of `version`.
@@ -263,12 +261,7 @@ final class UpdateController {
         guard var flow, flow.release.version == version else { return }
         change(&flow.state)
         self.flow = flow
-        changed()
-    }
-
-    private func changed() {
         onChange?()
-        onRowChange?(row)
     }
 
     private func removeDownload(_ file: URL) {

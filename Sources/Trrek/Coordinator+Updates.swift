@@ -22,7 +22,6 @@ extension Coordinator {
             automatic: { [weak self] in self?.settings.checkForUpdatesAutomatically ?? false }
         )
         updates.onChange = { [weak self] in self?.updateStateChanged() }
-        updates.onRowChange = { [weak self] row in self?.updateRowChanged(row) }
         self.updates = updates
         updates.cleanUpLeftovers()
         updates.schedule(.launch)
@@ -45,17 +44,9 @@ extension Coordinator {
         }
     }
 
-    /// Shows the update state in the menu and the open settings window.
+    /// Shows a changed update state (also each step of the download, and a check starting or ending) in the menu,
+    /// open or not, and in General.
     func updateStateChanged() {
-        statusMenu?.refresh()
-        if let model = windows.settingsModel {
-            showUpdateState(in: model)
-        }
-    }
-
-    /// Shows a changed update row (also each step of the download, and a check starting or ending) in the menu, open
-    /// or not, and in General.
-    func updateRowChanged(_: UpdateRowState?) {
         statusMenu?.showUpdateState()
         if let model = windows.settingsModel {
             showUpdateState(in: model)

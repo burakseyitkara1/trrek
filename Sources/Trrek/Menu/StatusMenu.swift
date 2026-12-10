@@ -10,12 +10,10 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     private weak var coordinator: Coordinator?
     /// The state the icon was last drawn for.
     private var iconState: MenuIcon.State?
-    /// The update items of the menu built last, updated in place while the menu is open.
+    /// The update items of the menu built last, updated in place while the menu is open. Nothing else changes while
+    /// it shows: other changes (Accessibility granted, the hold key toggled) appear when it next opens, so items never
+    /// move under the pointer.
     let updateItems = UpdateMenuItems()
-    /// Whether the menu is showing. Changes that arrive meanwhile (an update check started by opening it) are built
-    /// when it closes, so items never move under the pointer.
-    private var isOpen = false
-    private var needsRebuild = false
 
     init(coordinator: Coordinator) {
         self.coordinator = coordinator
@@ -25,19 +23,11 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         menu.autoenablesItems = false
         statusItem.menu = menu
         statusItem.button?.toolTip = "trrek"
-        refresh()
-    }
-
-    /// Updates the icon and the menu contents; while the menu shows, the contents wait until it closes.
-    func refresh() {
         refreshIcon()
-        if isOpen {
-            needsRebuild = true
-        } else {
-            rebuild()
-        }
+        rebuild()
     }
 
+    /// Draws the icon for the current state. The menu contents need no refresh: they are built when it opens.
     func refreshIcon() {
         let state = MenuIcon.State(
             active: coordinator?.isHoldToggleActive ?? false,
@@ -62,25 +52,14 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     }
 
     func menuWillOpen(_: NSMenu) {
-        isOpen = true
         coordinator?.updates?.checkAutomatically(.menuOpened)
     }
 
-    /// The chosen item's action is sent after this, so the pending rebuild waits for the next main-queue turn.
     func menuDidClose(_: NSMenu) {
-        isOpen = false
         updateItems.menuClosed()
-        guard needsRebuild else { return }
-        DispatchQueue.main.async { [weak self] in
-            MainActor.assumeIsolated {
-                guard let self, !self.isOpen, self.needsRebuild else { return }
-                self.rebuild()
-            }
-        }
     }
 
     private func rebuild() {
-        needsRebuild = false
         menu.removeAllItems()
         guard let coordinator else { return }
         let settings = coordinator.settings

@@ -148,7 +148,7 @@ final class Coordinator {
             languageChanged(to: newSettings.language)
         }
         updatePause()
-        statusMenu?.refresh()
+        statusMenu?.refreshIcon()
         windows.settingsModel?.refresh(from: newSettings)
         windows.welcomeModel?.settings = newSettings
     }
@@ -296,7 +296,7 @@ final class Coordinator {
         guard settings.launchAtLogin != enabled else { return }
         settings.launchAtLogin = enabled
         store.save(settings)
-        statusMenu?.refresh()
+        statusMenu?.refreshIcon()
     }
 
     private func setLaunchAtLogin(_ enabled: Bool) {
