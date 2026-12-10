@@ -11,8 +11,8 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     /// The state the icon was last drawn for.
     private var iconState: MenuIcon.State?
     /// The update items of the menu built last, updated in place while the menu is open. Nothing else changes while
-    /// it shows: other changes (an update check started by opening it) appear when it next opens, so items never move
-    /// under the pointer.
+    /// it shows: other changes (Accessibility granted, the hold key toggled) appear when it next opens, so items never
+    /// move under the pointer.
     let updateItems = UpdateMenuItems()
 
     init(coordinator: Coordinator) {
