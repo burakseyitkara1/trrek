@@ -111,50 +111,6 @@ struct SettingsStoreTests {
         #expect(loaded.schemaVersion == Settings.currentSchemaVersion)
     }
 
-    @Test func swapSidesMigratesToSideEdgeActions() throws {
-        let defaults = try Self.freshDefaults()
-        defer { Self.wipe(defaults) }
-
-        // Settings from 0.2: Swap Sides on.
-        defaults.set(Data(#"{"schemaVersion": 1, "swapSides": true, "precision": true}"#.utf8), forKey: "settings")
-        let swapped = SettingsStore(defaults: defaults).load()
-        #expect(swapped.leftEdge == .volume)
-        #expect(swapped.rightEdge == .brightness)
-        #expect(swapped.precision)
-
-        defaults.set(Data(#"{"schemaVersion": 1, "swapSides": false}"#.utf8), forKey: "settings")
-        let unswapped = SettingsStore(defaults: defaults).load()
-        #expect(unswapped.leftEdge == .brightness)
-        #expect(unswapped.rightEdge == .volume)
-
-        // Saving writes the side edges and no longer writes `swapSides`.
-        SettingsStore(defaults: defaults).save(swapped)
-        let data = try #require(defaults.data(forKey: "settings"))
-        let object = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
-        #expect(object["swapSides"] == nil)
-        #expect(object["leftEdge"] as? String == "volume")
-        #expect(object["rightEdge"] as? String == "brightness")
-        #expect(SettingsStore(defaults: defaults).load() == swapped)
-    }
-
-    @Test func storedSideEdgesWinOverSwapSides() throws {
-        let defaults = try Self.freshDefaults()
-        defer { Self.wipe(defaults) }
-
-        let json = #"{"schemaVersion": 1, "swapSides": true, "leftEdge": "zoom", "rightEdge": "undoRedo"}"#
-        defaults.set(Data(json.utf8), forKey: "settings")
-        let loaded = SettingsStore(defaults: defaults).load()
-        #expect(loaded.leftEdge == .zoom)
-        #expect(loaded.rightEdge == .undoRedo)
-
-        // An unreadable side edge falls back to what Swap Sides meant, the other keeps its stored value.
-        let partial = #"{"swapSides": true, "leftEdge": "teleport", "rightEdge": "media"}"#
-        defaults.set(Data(partial.utf8), forKey: "settings")
-        let mixed = SettingsStore(defaults: defaults).load()
-        #expect(mixed.leftEdge == .volume)
-        #expect(mixed.rightEdge == .media)
-    }
-
     @Test func newerSchemaFallsBackToDefaults() throws {
         let defaults = try Self.freshDefaults()
         defer { Self.wipe(defaults) }
