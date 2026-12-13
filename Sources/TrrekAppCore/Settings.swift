@@ -73,19 +73,10 @@ public struct Settings: Codable, Equatable, Sendable {
 }
 
 extension Settings {
-    /// Fields earlier versions wrote that are only read now, to carry their meaning over.
-    private enum LegacyKeys: String, CodingKey {
-        /// Volume on the left edge and brightness on the right; replaced by `leftEdge` and `rightEdge`.
-        case swapSides
-    }
-
     /// Decodes forgivingly: a missing field, or one whose value cannot be read (such as an enum case this build
     /// does not know), takes its default while the other fields keep their stored values. Older schema versions
     /// load this way and become the current version. Only a blob written by a newer schema loads as all defaults,
     /// since its fields may mean something else.
-    ///
-    /// Settings from before per-edge side actions stored `swapSides`; when `leftEdge` and `rightEdge` are missing,
-    /// `swapSides: true` loads as volume on the left and brightness on the right. `swapSides` is never written.
     public init(from decoder: any Decoder) throws {
         self.init()
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -101,11 +92,6 @@ extension Settings {
         bottomQuarterOnly = Self.field(container, .bottomQuarterOnly) ?? bottomQuarterOnly
         slideSensitivity = Self.field(container, .slideSensitivity) ?? slideSensitivity
         externalMonitorBrightness = Self.field(container, .externalMonitorBrightness) ?? externalMonitorBrightness
-        let legacy = try? decoder.container(keyedBy: LegacyKeys.self)
-        if (try? legacy?.decodeIfPresent(Bool.self, forKey: .swapSides)) == true {
-            leftEdge = .volume
-            rightEdge = .brightness
-        }
         leftEdge = Self.field(container, .leftEdge) ?? leftEdge
         rightEdge = Self.field(container, .rightEdge) ?? rightEdge
         topEdge = Self.field(container, .topEdge) ?? topEdge

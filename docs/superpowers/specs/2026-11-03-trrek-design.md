@@ -261,7 +261,7 @@ public final class GestureEngine {
 
 ### 5.9 Edge and corner actions, sensitivity (Phase 3)
 
-All four edges offer the same list: `volume`, `brightness`, `keyboardBacklight`, `switchApps`, `switchTabs`, `switchDesktops`, `scrubVideo`, `media`, `zoom`, `undoRedo`, `off`. `Settings` keeps `leftEdge` (default `brightness`) and `rightEdge` (default `volume`) for the left and right edge; Swap Sides was removed. An old `swapSides: true`, if `leftEdge`/`rightEdge` are missing, is read as left=`volume`, right=`brightness` and is not written again (decision 44). When the keyboard backlight bridge is missing `keyboardBacklight` falls back to `media` on every edge.
+All four edges offer the same list: `volume`, `brightness`, `keyboardBacklight`, `switchApps`, `switchTabs`, `switchDesktops`, `scrubVideo`, `media`, `zoom`, `undoRedo`, `off`. `Settings` keeps `leftEdge` (default `brightness`) and `rightEdge` (default `volume`) for the left and right edge; Swap Sides was removed. The old `swapSides` field is no longer read (decision 98). When the keyboard backlight bridge is missing `keyboardBacklight` falls back to `media` on every edge.
 
 | EdgeAction | Step distance | +1 command (sent) | −1 command (sent) | On release |
 |---|---|---|---|---|
@@ -412,7 +412,7 @@ struct Settings: Codable, Equatable {
   var precision = false, freezeCursor = true, bottomQuarterOnly = false
   var slideSensitivity: SlideSensitivity = .standard   // Phase 3
   var externalMonitorBrightness = false
-  var leftEdge: EdgeAction = .brightness              // Phase 3; the old swapSides is read only
+  var leftEdge: EdgeAction = .brightness              // Phase 3
   var rightEdge: EdgeAction = .volume
   var topEdge: EdgeAction = .switchApps
   var bottomEdge: EdgeAction = .keyboardBacklight     // .media on first run if there is no bridge
